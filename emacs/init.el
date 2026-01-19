@@ -92,7 +92,8 @@
              (imenu-list-position . 'left))))
 
 
-(leaf-keys (("C-h"     . backward-delete-char)))
+(leaf-keys (("C-h"     . backward-delete-char)
+             ("C-@"     . set-mark-command)))
 
 (leaf cus-edit
   :doc "tools for customizing Emacs and Lisp packages"

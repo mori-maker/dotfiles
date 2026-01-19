@@ -33,6 +33,11 @@ M.keys = {
   -- Cancel - C-g
   { key = 'g', mods = 'CTRL', action = act.SendKey { key = 'Escape' } },
 
+  -- Set mark - C-@ (send NUL character for Emacs set-mark-command)
+  { key = '@', mods = 'CTRL', action = act.SendString '\x00' },
+  { key = '@', mods = 'CTRL|SHIFT', action = act.SendString '\x00' },
+  { key = '2', mods = 'CTRL|SHIFT', action = act.SendString '\x00' },  -- US keyboard: Shift+2 = @
+
   -- ============================================
   -- macOS standard shortcuts (Cmd)
   -- ============================================
