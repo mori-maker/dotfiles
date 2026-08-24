@@ -1,4 +1,5 @@
 local wezterm = require 'wezterm'
+local claude = require 'claude'
 local config = wezterm.config_builder()
 
 
@@ -48,9 +49,18 @@ wezterm.on("format-tab-title", function(tab, tabs, panes, config, hover, max_wid
      foreground = "#FFFFFF"
    end
 
+   -- 非アクティブタブで対応が必要な Claude は背景色でも目立たせる
+   local attention = claude.attention_bg(tab)
+   if attention ~= nil then
+     background = attention
+     foreground = "#FFFFFF"
+   end
+
    local edge_foreground = background
-   
-   local title = "   " .. wezterm.truncate_right(tab.active_pane.title, max_width - 1) .. "   "
+
+   -- 状態記号を先頭に置く（状態が無いときは空白で桁を揃える）
+   local icon = claude.status_icon(tab)
+   local title = "  " .. icon .. " " .. wezterm.truncate_right(tab.active_pane.title, max_width - 4) .. "   "
 
    return {
      { Background = { Color = edge_background } },
@@ -66,5 +76,32 @@ wezterm.on("format-tab-title", function(tab, tabs, panes, config, hover, max_wid
    }
  end)
 
+
+-- 右ステータスに現在の Workspace 名を表示する
+local function right_status(window)
+  return wezterm.format {
+    { Foreground = { Color = "#9aa5aa" } },
+    { Text = " " .. window:active_workspace() .. "  " },
+  }
+end
+
+wezterm.on("update-right-status", function(window, pane)
+  window:set_right_status(right_status(window))
+end)
+
+-- Claude Code の状態が変わったら、通知の判定とタブバーの再描画を行う
+wezterm.on("user-var-changed", function(window, pane, name, value)
+  if name ~= "CLAUDE_STATUS" then
+    return
+  end
+
+  -- 動作確認とトラブルシュート用（WezTerm の GUI ログに残る）
+  wezterm.log_info("CLAUDE_STATUS pane=" .. pane:pane_id() .. " value=" .. tostring(value))
+
+  claude.on_status_changed(window, pane)
+
+  -- 右ステータスを更新して即座に再描画させる
+  window:set_right_status(right_status(window))
+end)
 
 return config

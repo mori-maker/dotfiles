@@ -1,5 +1,7 @@
 local wezterm = require 'wezterm'
 local act = wezterm.action
+local claude = require 'claude'
+local workspace = require 'workspace'
 
 local M = {}
 
@@ -66,6 +68,35 @@ M.keys = {
   -- Copy mode (Emacs-style)
   -- ============================================
   { key = 'x', mods = 'CMD|SHIFT', action = act.ActivateCopyMode },
+
+  -- ============================================
+  -- Claude Code / Shell の起動
+  -- ============================================
+  -- 現在の cwd を引き継いで新しいタブに Claude Code を起動
+  {
+    key = 'c',
+    mods = 'CMD|SHIFT',
+    action = wezterm.action_callback(function(window, pane)
+      claude.spawn_claude(window, pane)
+    end),
+  },
+
+  -- 現在の cwd を引き継いで新しいシェルタブを開く
+  {
+    key = 'Enter',
+    mods = 'CMD|SHIFT',
+    action = wezterm.action_callback(function(window, pane)
+      claude.spawn_shell(window, pane)
+    end),
+  },
+
+  -- ============================================
+  -- Workspace
+  -- ============================================
+  -- Workspace の切り替え（ファジー検索）
+  { key = 's', mods = 'CMD|SHIFT', action = workspace.switch },
+  -- Workspace の新規作成
+  { key = 'n', mods = 'CMD|SHIFT', action = workspace.create },
 }
 
 M.key_tables = {
