@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>WezTerm Keybindings</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 16mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+      color: #1a1a1a;
+      background: #fff;
+    }
+    h1 {
+      font-size: 13pt;
+      font-weight: 700;
+      margin: 0 0 10px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid #1a1a1a;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    h1 span {
+      font-size: 8pt;
+      font-weight: 400;
+      color: #666;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 18px;
+    }
+    .section {
+      break-inside: avoid;
+      margin-bottom: 11px;
+    }
+    h2 {
+      font-size: 7.5pt;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: #444;
+      margin: 0 0 0;
+      padding: 2px 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    tr:nth-child(even) td {
+      background: #f7f7f7;
+    }
+    td {
+      padding: 2.5px 5px;
+      border-bottom: 1px solid #e8e8e8;
+      vertical-align: middle;
+    }
+    td:first-child {
+      font-family: 'SF Mono', 'Menlo', 'Courier New', monospace;
+      font-size: 8.5pt;
+      white-space: nowrap;
+      color: #0055aa;
+      width: 42%;
+    }
+    td:last-child {
+      font-size: 9pt;
+    }
+    .sub-header td {
+      background: #e8e8e8 !important;
+      font-weight: 600;
+      font-size: 8pt;
+      color: #333;
+      padding: 2px 5px;
+    }
+    .legend {
+      margin-top: 10px;
+      padding: 5px 8px;
+      background: #f5f5f5;
+      border-left: 3px solid #888;
+      font-size: 8pt;
+      color: #555;
+      line-height: 1.7;
+    }
+    .legend code {
+      font-family: 'SF Mono', 'Menlo', monospace;
+      background: #e0e0e0;
+      padding: 0 3px;
+      border-radius: 2px;
+      font-size: 8pt;
+    }
+  </style>
+</head>
+<body>
+
+<h1>WezTerm Keybindings <span>C = Ctrl &nbsp;·&nbsp; M = Alt/Option &nbsp;·&nbsp; Cmd = ⌘ &nbsp;·&nbsp; S = Shift</span></h1>
+
+<div class="grid">
+
+  <!-- 左カラム -->
+  <div>
+
+    <div class="section">
+      <h2>カーソル移動（Emacs 風）</h2>
+      <table>
+        <tr><td>C-f / C-b</td><td>右 / 左</td></tr>
+        <tr><td>C-n / C-p</td><td>下 / 上</td></tr>
+        <tr><td>C-a / C-e</td><td>行頭 / 行末</td></tr>
+        <tr><td>M-f / M-b</td><td>単語右 / 単語左</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>編集（Emacs 風）</h2>
+      <table>
+        <tr><td>C-d</td><td>カーソル位置の文字を削除</td></tr>
+        <tr><td>C-h</td><td>Backspace（前の文字を削除）</td></tr>
+        <tr><td>C-k</td><td>行末まで削除（kill）</td></tr>
+        <tr><td>C-u</td><td>行頭まで削除（kill）</td></tr>
+        <tr><td>C-w</td><td>単語を後方削除</td></tr>
+        <tr><td>M-d</td><td>単語を前方削除</td></tr>
+        <tr><td>C-y</td><td>ヤンク（kill したものを貼り付け）</td></tr>
+        <tr><td>C-t</td><td>カーソル前後の文字を入れ替え</td></tr>
+        <tr><td>C-@</td><td>マークをセット</td></tr>
+        <tr><td>C-g</td><td>キャンセル / Escape</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>ペイン操作</h2>
+      <table>
+        <tr><td>Cmd-d</td><td>ペインを縦に分割（下）</td></tr>
+        <tr><td>Cmd-S-d</td><td>ペインを横に分割（右）</td></tr>
+        <tr><td>Cmd-[ / Cmd-]</td><td>前 / 次のペインへ移動</td></tr>
+        <tr><td>Cmd-S-w</td><td>現在のペインを閉じる</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>タブ切り替え</h2>
+      <table>
+        <tr><td>Cmd-S-{ / Cmd-S-}</td><td>前 / 次のタブ</td></tr>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- 右カラム -->
+  <div>
+
+    <div class="section">
+      <h2>コピーモード（Cmd-S-x で開始）</h2>
+      <table>
+        <tr class="sub-header"><td colspan="2">ナビゲーション</td></tr>
+        <tr><td>C-f / C-b</td><td>右 / 左</td></tr>
+        <tr><td>C-n / C-p</td><td>下 / 上</td></tr>
+        <tr><td>C-a / C-e</td><td>行頭 / 行末</td></tr>
+        <tr><td>M-f / M-b</td><td>単語右 / 単語左</td></tr>
+        <tr><td>C-v / M-v</td><td>ページ下 / ページ上</td></tr>
+        <tr><td>M-&lt; / M-&gt;</td><td>スクロールバック先頭 / 末尾</td></tr>
+        <tr class="sub-header"><td colspan="2">選択・コピー</td></tr>
+        <tr><td>C-@</td><td>マークをセット（選択開始）</td></tr>
+        <tr><td>M-w</td><td>選択範囲をコピーしてモード終了</td></tr>
+        <tr><td>C-g / Escape</td><td>コピーモードを終了</td></tr>
+      </table>
+    </div>
+
+    <div class="legend">
+      <strong>凡例</strong><br>
+      <code>C-x</code> = Ctrl+x &nbsp;·&nbsp;
+      <code>M-x</code> = Alt/Option+x &nbsp;·&nbsp;
+      <code>Cmd-x</code> = ⌘+x &nbsp;·&nbsp;
+      <code>S</code> = Shift<br>
+      <code>C-@</code> は US キーボードでは <code>C-S-2</code> でも入力可
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

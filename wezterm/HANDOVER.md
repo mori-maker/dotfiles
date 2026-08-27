@@ -4,7 +4,7 @@ WezTerm のタブバーを見るだけで、同時に動かしている複数の
 （処理中 / 要対応 / 完了）が分かる環境の構築手順と設計メモ。
 
 ```
-[● Claude A] [! Claude B] [✓ Claude C] [  Shell]        Project-A
+[! Claude B] [✓ Claude C] [  Claude A] [  Shell]        Project-A
 ```
 
 作成日: 2026-08-24
@@ -48,7 +48,8 @@ WezTerm
 
 2. **`format-tab-title` の中では `pane:get_user_vars()` は使えない。**
    このイベントに渡るのは `Pane` ではなく `PaneInformation` で、メソッドを持たない。
-   `tab.active_pane.user_vars.CLAUDE_STATUS` とフィールドとして読む。
+   `pane.user_vars.CLAUDE_STATUS` とフィールドとして読む（`tab.panes` の各要素、
+   無いバージョンでは `tab.active_pane` にフォールバック）。
    （`pane:get_user_vars()` が使えるのは `user-var-changed` 側。こちらは `Pane`）
 
 ---
@@ -157,6 +158,29 @@ Copy Mode（`Cmd+Shift+X` で起動）: `C-f C-b C-n C-p` / `C-a C-e` / `M-f M-b
 | `SessionStart` | `idle` | ○ | 待機中 |
 | `SessionEnd` | （クリア） | 空白 | 表示を消す |
 
+> タブに実際に記号が出るのは **waiting(`!`) / done(`✓`) のみ**。
+> working / idle / 状態なしは記号を付けず、監視機能導入前と同じ表示にしている。
+> （優先度は `waiting > done > working > idle`）
+
+### 右ステータス（Claude 全体のサマリー）
+
+`update-right-status` で ウィンドウ内の全タブ・全 pane を走査し、
+`CLAUDE_STATUS` を持つ pane 1つを 1 セッションとして集計する。
+表示は左から `●N`（working の数）→ `! 名前`（waiting）→ `✓ 名前`（done）→ Workspace 名。
+`idle` と状態なしは表示しない。
+
+```
+●1  ! myapp  ✓ blog   default
+```
+
+- **名前**は pane の作業ディレクトリの末尾（`~/dotfiles` → `dotfiles`）。
+  取れなければ pane タイトル、それも無ければ `claude`。16 桁超は 15 桁 + `…`
+- 同名が複数あるときは `名前#タブ番号` で区別する
+- **幅が足りないとき**は Workspace 名 → `●N` → done の名前 の順に落とす。
+  waiting の名前は最後まで残す（対応が必要なものを消さないため）
+- 幅は端末の桁数からタブバーの使用幅を引いた概算。等幅前提のため厳密ではない
+- タブバーの文字サイズは `window_frame.font_size = 15.0`（本文と同じ）
+
 ### 設計上の判断
 
 - **`PermissionRequest` を使うのが肝。** 「許可プロンプトの直前に実行」される
@@ -167,10 +191,23 @@ Copy Mode（`Cmd+Shift+X` で起動）: `C-f C-b C-n C-p` / `C-a C-e` / `M-f M-b
 - **claude 終了時の保険。** `SessionEnd` の発火に依存せず、起動コマンド側でも
   終了直後にクリア用のエスケープシーケンスを出している。
 
-### 通知
+### 通知と音
 
-`waiting` / `done` に**遷移した瞬間だけ**、かつ**フォーカスしていないペイン**のみ通知。
+どちらも `waiting` / `done` に**遷移した瞬間だけ**発火する。
 `pane_id` ごとに直前の状態を保持しているので、同じ状態の連投は起きない。
+ただし対象範囲が異なる。
+
+| | 対象 | 理由 |
+|---|---|---|
+| macOS 通知 | **フォーカスしていないペインのみ** | 見ているタブに出しても意味がない |
+| 効果音 | **フォーカス中のペインも含めて常に** | 画面から目を離していても気づきたい |
+
+音は状態ごとに鳴らし分ける（`STATUS` テーブルの `sound`）。
+
+| 状態 | 音 | 意図 |
+|---|---|---|
+| `waiting` | `/System/Library/Sounds/Funk.aiff` | 低め・注意喚起 |
+| `done` | `/System/Library/Sounds/Glass.aiff` | 高め・完了感 |
 
 ---
 
@@ -255,6 +292,10 @@ notify(window, 'Claude Code: ' .. info.label, pane:get_title())
 
 `osascript` のまま移植する場合の代替は Linux が `notify-send`、
 Windows が PowerShell のトースト。
+
+`play_sound()` の `afplay` も macOS 専用。Linux は `paplay` / `aplay`、
+Windows は PowerShell の `[console]::beep` などに読み替える。
+`STATUS` テーブルの `sound` に入れているパスも OS ごとに差し替えが必要。
 
 ### 7.3 ログインシェル（Linux は概ねそのまま / Windows は要変更）
 
@@ -382,8 +423,10 @@ cp -a ~/.claude/settings.json ~/.claude/settings.json.backup.$TS
   「スクリプトエディタ」名義で表示されることがある
   （`window:toast_notification()` に変えれば WezTerm 名義になる）
 - `TERM_PROGRAM` が `WezTerm` 以外の端末ではフックは安全に何もしない
-- ペイン分割時、タブに出るのはアクティブペインの状態のみ
-  （「1 Claude = 1 タブ」を前提とした設計）
+- ペイン分割時は、タブ内の全 pane を走査し優先度
+  （`waiting > done > working > idle`）が最も高い状態をタブに表示する
+- 複数タブの Claude がほぼ同時に完了すると、その分だけ音が重なって鳴る
+  （`afplay` をタブごとに投げるため）
 - 状態はタブバーの再描画時に反映される。`update-right-status` が毎秒発火するため
   最大で1秒程度の遅れが出る
 
